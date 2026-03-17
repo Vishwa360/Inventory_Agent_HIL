@@ -1,0 +1,2 @@
+"""Inventory email agent package."""
+

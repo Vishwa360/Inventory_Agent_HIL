@@ -1,0 +1,133 @@
+﻿CountryName,WarehouseAddress,WarehouseName,ProductName,ProductDescription,ProductStandardCost,ProductListPrice,PerUnitPrice,TotalItemQuantity
+Canada,147 Spadina Ave,Toronto,Intel DP35DPM,"CPU:LGA775,Form Factor:ATX,RAM Slots:4,Max RAM:8GB",626.22,789.79,644,125
+Canada,147 Spadina Ave,Toronto,Asus X99-E-10G WS,"CPU:LGA2011-3,Form Factor:SSI CEB,RAM Slots:8,Max RAM:128GB",582.02,649,1099.99,131
+Canada,147 Spadina Ave,Toronto,Asus ROG MAXIMUS IX EXTREME,"CPU:LGA1151,Form Factor:EATX,RAM Slots:4,Max RAM:64GB",480.89,573.99,647.99,117
+Canada,147 Spadina Ave,Toronto,Asus RAMPAGE V EXTREME,"CPU:LGA2011-3,Form Factor:EATX,RAM Slots:8,Max RAM:64GB",459,572.96,136.69,118
+Canada,147 Spadina Ave,Toronto,Asus Z10PE-D8 WS,"CPU:LGA2011-3 x 2,Form Factor:SSI EEB,RAM Slots:8,Max RAM:512GB",504.14,561.59,394.99,118
+Canada,147 Spadina Ave,Toronto,MSI X99A GODLIKE GAMING CARBON,"CPU:LGA2011-3,Form Factor:EATX,RAM Slots:8,Max RAM:128GB",415,549.59,59.99,125
+Canada,147 Spadina Ave,Toronto,Supermicro H8DG6-F,"CPU:G34 x 2,Form Factor:EATX,RAM Slots:16,Max RAM:512GB",416.64,525.99,2015.11,126
+Canada,147 Spadina Ave,Toronto,Asus Rampage V Edition 10,"CPU:LGA2011-3,Form Factor:EATX,RAM Slots:8,Max RAM:128GB",452.5,519.99,2042.69,126
+Canada,147 Spadina Ave,Toronto,Gigabyte GA-Z270X-Gaming 9,"CPU:LGA1151,Form Factor:EATX,RAM Slots:4,Max RAM:64GB",380.05,503.98,525.99,127
+Canada,147 Spadina Ave,Toronto,Gigabyte X299 AORUS Gaming 9,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",395.24,499.99,759.99,128
+Canada,147 Spadina Ave,Toronto,ASRock E3C224D4M-16RE,"CPU:LGA1150,Form Factor:ATX,RAM Slots:4,Max RAM:32GB",364.79,499.99,417.98,131
+Canada,147 Spadina Ave,Toronto,Asus PRIME X299-DELUXE,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",409.92,487.3,1449.98,133
+Canada,147 Spadina Ave,Toronto,Asus X99-E WS/USB 3.1,"CPU:LGA2011-3,Form Factor:SSI CEB,RAM Slots:8,Max RAM:128GB",428.89,482.49,402.99,133
+Canada,147 Spadina Ave,Toronto,Supermicro X9SRH-7TF,"CPU:LGA2011,Form Factor:ATX,RAM Slots:8,Max RAM:64GB",411.64,479.99,3254.99,89
+Canada,147 Spadina Ave,Toronto,Asus Z10PE-D16 WS,"CPU:LGA2011-3 x 2,Form Factor:SSI EEB,RAM Slots:16,Max RAM:1TB",332.52,469.99,704.99,132
+Canada,147 Spadina Ave,Toronto,ASRock X99 Extreme11,"CPU:LGA2011-3,Form Factor:EATX,RAM Slots:8,Max RAM:128GB",380.55,469.99,382.98,170
+Canada,147 Spadina Ave,Toronto,Supermicro MBD-X10DAX,"CPU:LGA2011-3 x 2,Form Factor:EATX,RAM Slots:16,Max RAM:256GB",385.24,443.72,1751.99,170
+Canada,147 Spadina Ave,Toronto,Asus X99-DELUXE/U3.1,"CPU:LGA2011-3,Form Factor:ATX,RAM Slots:8,Max RAM:64GB",332.38,440.3,525.99,175
+Canada,147 Spadina Ave,Toronto,Supermicro X11SSL-CF,"CPU:LGA1151,Form Factor:Micro ATX,RAM Slots:4,Max RAM:64GB",317.81,419.99,660,175
+Canada,147 Spadina Ave,Toronto,Asus KGPE-D16,"CPU:G34 x 2,Form Factor:SSI EEB,RAM Slots:16,Max RAM:256GB",360.72,417.98,1431.99,176
+Canada,147 Spadina Ave,Toronto,Asus Z10PE-D16,"CPU:LGA2011-3 Narrow x 2,Form Factor:SSI EEB,RAM Slots:16,Max RAM:1TB",293.3,402.99,299.89,205
+Canada,147 Spadina Ave,Toronto,ASRock C2750D4I,"CPU:Atom C2750,Form Factor:Mini ITX,RAM Slots:4,Max RAM:64GB",339.55,401.98,343.99,209
+Canada,147 Spadina Ave,Toronto,Gigabyte X299 AORUS Gaming 7,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",283.91,399.99,41.99,196
+Canada,147 Spadina Ave,Toronto,MSI X99A GODLIKE GAMING,"CPU:LGA2011-3,Form Factor:EATX,RAM Slots:8,Max RAM:128GB",302.95,399.99,89.89,197
+Canada,147 Spadina Ave,Toronto,MSI X299 GAMING M7 ACK,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",278.71,397.42,66.89,197
+Canada,147 Spadina Ave,Toronto,Supermicro MBD-X10DRI-O,"CPU:LGA2011-3 Narrow x 2,Form Factor:EATX,RAM Slots:16,Max RAM:1TB",291.34,394.99,645.99,197
+Canada,147 Spadina Ave,Toronto,Asus MAXIMUS IX FORMULA,"CPU:LGA1151,Form Factor:ATX,RAM Slots:4,Max RAM:64GB",339.12,388.99,766.11,221
+Canada,147 Spadina Ave,Toronto,Asus X99-DELUXE II,"CPU:LGA2011-3,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",289.33,383.98,299.89,222
+Canada,147 Spadina Ave,Toronto,ASRock Fatal1ty X299 Professional Gaming i9,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",287.5,382.98,47.88,222
+Canada,147 Spadina Ave,Toronto,ASRock EP2C612 WS,"CPU:LGA2011-3 x 2,Form Factor:SSI EEB,RAM Slots:8,Max RAM:64GB",308.84,358.49,97.88,251
+Canada,147 Spadina Ave,Toronto,ASRock Z270 SuperCarrier,"CPU:LGA1151,Form Factor:ATX,RAM Slots:4,Max RAM:64GB",264.35,353.98,88.99,96
+Canada,147 Spadina Ave,Toronto,Asus MAXIMUS VIII EXTREME/ASSEMBLY,"CPU:LGA1151,Form Factor:EATX,RAM Slots:4,Max RAM:64GB",253.41,353.98,713.99,96
+Canada,147 Spadina Ave,Toronto,Asus STRIX X299-E GAMING,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",306,349.99,338.99,96
+Canada,147 Spadina Ave,Toronto,Gigabyte X299 AORUS Ultra Gaming,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",287.78,343.99,678.75,96
+Canada,147 Spadina Ave,Toronto,Asus TUF X299 MARK 1,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",241.15,339.99,3192.97,97
+Canada,147 Spadina Ave,Toronto,Asus Z170-WS,"CPU:LGA1151,Form Factor:ATX,RAM Slots:4,Max RAM:64GB",279.4,338.99,353.98,97
+Canada,147 Spadina Ave,Toronto,MSI X299 GAMING PRO CARBON AC,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",238.8,337.81,1199.99,97
+Canada,147 Spadina Ave,Toronto,MSI X99A XPOWER GAMING TITANIUM,"CPU:LGA2011-3,Form Factor:EATX,RAM Slots:8,Max RAM:128GB",257.23,329.99,1759.99,98
+Canada,147 Spadina Ave,Toronto,Asus ROG STRIX X99 GAMING,"CPU:LGA2011-3,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",255.86,319.99,704.99,98
+Canada,147 Spadina Ave,Toronto,FEVGA 12G-P4-3992-KR,"CPU:LGA2011-3,Form Factor:ATX,RAM Slots:8,Max RAM:64GB",252.57,312.67,699.89,98
+Canada,147 Spadina Ave,Toronto,Asus PRIME X299-A,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",274.56,309.85,1073.99,98
+Canada,147 Spadina Ave,Toronto,Gigabyte GA-X99-UD5 WIFI,"CPU:LGA2011-3,Form Factor:EATX,RAM Slots:8,Max RAM:64GB",217.83,305,283.98,99
+Canada,147 Spadina Ave,Toronto,ASRock EP2C602-4L/D16,"CPU:LGA2011 x 2,Form Factor:SSI EEB,RAM Slots:16,Max RAM:512GB",225.47,301.99,731.99,100
+Canada,147 Spadina Ave,Toronto,MSI Z170A KRAIT GAMING 3X,"CPU:LGA1151,Form Factor:ATX,RAM Slots:4,Max RAM:64GB",245.4,299.89,234,101
+China,40-5-12 Laogianggen,Beijing,Transcend (TS512MLK64W6H) DDR3 4GB,"Series:N/A, Type:DDR3, Capacity:4GB, Frequency:1600Mhz",2300,2549,671.38,128
+China,40-5-12 Laogianggen,Beijing,Hynix 6671G DDR2 1GB,"Series:Genuine, Type:DDR2, Capacity:1GB, Frequency:N/A",330,330,677.99,158
+China,40-5-12 Laogianggen,Beijing,Kingston ValueRAM (KVR1333D3N9/8G) 8 GB DDR3,"Series:N/A, Type:DDR3, Capacity:4GB, Frequency:1333Mhz",3800,4150,564.89,158
+China,40-5-12 Laogianggen,Beijing,Zion ZHY16004096 4 GB Ddr3,"Series:ZHY, Type:DDR3, Capacity:4GB, Frequency:N/A",2550,2700,849.99,177
+China,40-5-12 Laogianggen,Beijing,Kingston KVR (KVR16N11/8-SP) 8 GB DDR3,"Series:KVR, Type:DDR3, Capacity:8GB, Frequency:N/A",3400,3698,1499.89,178
+China,40-5-12 Laogianggen,Beijing,Hynix (HYMD2GB) 2GB DDR2,"Series:2, Type:DDR2, Capacity:2GB, Frequency:N/A",498,498,1751.99,178
+China,40-5-12 Laogianggen,Beijing,Silicon Power (SP008GBLFU240B02) 8GB DDR4,"Series:Genuine, Type:DDR4, Capacity:8GB, Frequency:N/A",3100,3599,519.99,171
+China,40-5-12 Laogianggen,Beijing,A-DATA (AX4U300038G16-SRS) 8GB DDR4,"Series:Genuine, Type:DDR4, Capacity:8GB, Frequency:4000Mhz",5000,6990,749.99,172
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2697 V2,"Speed:2.7GHz,Cores:12,TDP:130W",2101.59,2377.09,999.99,172
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2695 V4,"Speed:2.1GHz,Cores:18,TDP:120W",1780.35,2269.99,119.99,173
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2695 V2,"Speed:2.4GHz,Cores:12,TDP:115W",1793.53,2259.99,49.37,173
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2643 V2 (OEM/Tray),"Speed:3.5GHz,Cores:6",1940.18,2200,1073.99,174
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2690 (OEM/Tray),"Speed:2.9GHz,Cores:8",1888.33,2116.72,564.89,174
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2687W V3,"Speed:3.1GHz,Cores:10,TDP:160W",1781.47,2064.99,640.99,175
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2687W V4,"Speed:3.0GHz,Cores:12,TDP:160W",1723.83,2042.69,1055.99,176
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2667 V3 (OEM/Tray),"Speed:3.2GHz,Cores:8,TDP:135W",1504.08,2009.46,525.99,176
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2690 V4,"Speed:2.6GHz,Cores:14,TDP:135W",1499.26,1994.49,443.72,176
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2690 V3,"Speed:2.6GHz,Cores:12,TDP:135W",1540.35,1908.73,745.32,177
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2470V2,"Speed:2.4GHz,Cores:10,TDP:95W",1671.95,1904.7,645.2,177
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2683 V4,"Speed:2.1GHz,Cores:16,TDP:120W",1706.95,1899.99,449.99,177
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2637 V2 (OEM/Tray),"Speed:3.5GHz,Cores:4,TDP:130W",1323.12,1850,136.69,193
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2683 V4 (OEM/Tray),"Speed:2.1GHz,Cores:16,TDP:120W",1369.83,1844.89,2116.72,194
+China,40-5-12 Laogianggen,Beijing,Intel Core i7-4960X Extreme Edition,"Speed:3.6GHz,Cores:6,TDP:130W",1496.43,1805.97,644,195
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2699 V4 (OEM/Tray),"Speed:2.2GHz,Cores:22,TDP:145W",1535.62,1756,16.99,195
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-1680 V3 (OEM/Tray),"Speed:3.2GHz,Cores:8,TDP:140W",1519.85,1751.99,731.99,196
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2643 V4 (OEM/Tray),"Speed:3.4GHz,Cores:6,TDP:135W",1225.59,1708.86,479.99,197
+China,40-5-12 Laogianggen,Beijing,Intel Core i7-6950X (OEM/Tray),"Speed:3.0GHz,Cores:10,TDP:140W",1479.56,1704.37,645.99,198
+China,40-5-12 Laogianggen,Beijing,Intel Xeon E5-2670 V3,"Speed:2.3GHz,Cores:12,TDP:120W",1453.94,1676.98,645.2,184
+China,40-5-12 Laogianggen,Beijing,Intel SSDPECME040T401,"Series:DC P3608,Type:SSD,Capacity:4TB,Cache:N/A",7123.66,7123.66,744.98,185
+China,40-5-12 Laogianggen,Beijing,Western Digital WD2003FZEX,"Series:BLACK SERIES,Type:7200RPM,Capacity:2TB,Cache:64MB",7123.66,7123.66,573.99,185
+China,40-5-12 Laogianggen,Beijing,Samsung MZ-V6P512BW,"Series:960 PRO,Type:SSD,Capacity:512GB,Cache:512MB",7123.66,7123.66,677.99,185
+China,40-5-12 Laogianggen,Beijing,Hitachi HUS724030ALE641,"Series:Ultrastar 7K4000,Type:7200RPM,Capacity:3TB,Cache:64MB",7123.66,7123.66,1003.98,189
+China,40-5-12 Laogianggen,Beijing,Samsung MZ-V6P2T0BW,"Series:960 Pro,Type:SSD,Capacity:2TB,Cache:2GB",7123.66,7123.66,443.64,189
+China,40-5-12 Laogianggen,Beijing,Seagate ST10000DM0004,"Series:BarraCuda Pro,Type:7200RPM,Capacity:10TB,Cache:256MB",7123.66,7123.66,329.99,212
+China,40-5-12 Laogianggen,Beijing,ADATA ASU800SS-512GT-C,"Series:Ultimate SU800,Type:SSD,Capacity:512GB,Cache:N/A",7123.66,7123.66,59.99,213
+China,40-5-12 Laogianggen,Beijing,Samsung MZ-V6E1T0,"Series:960 EVO,Type:SSD,Capacity:1TB,Cache:1000MB",7123.66,7123.66,52.65,213
+China,40-5-12 Laogianggen,Beijing,Western Digital WD1003FZEX,"Series:BLACK SERIES,Type:7200RPM,Capacity:1TB,Cache:64MB",7123.66,7123.66,1469.96,213
+China,40-5-12 Laogianggen,Beijing,SanDisk SDSSDA-120G-G26,"Series:SSD PLUS,Type:SSD",7123.66,7123.66,1204.98,213
+China,40-5-12 Laogianggen,Beijing,Crucial CT525MX300SSD1,"Series:MX300,Type:SSD,Capacity:525GB,Cache:N/A",7123.66,7123.66,2774.98,213
+China,40-5-12 Laogianggen,Beijing,Hitachi A7K1000-1000,"Series:Ultrastar,Type:7200RPM,Capacity:1TB,Cache:32MB",7123.66,7123.66,809.99,214
+China,40-5-12 Laogianggen,Beijing,Samsung MZ-V6P1T0BW,"Series:960 Pro,Type:SSD,Capacity:1TB,Cache:1GB",7123.66,7123.66,704.99,214
+China,40-5-12 Laogianggen,Beijing,Samsung MZ-7KE256BW,"Series:850 Pro Series,Type:SSD,Capacity:256GB,Cache:N/A",7123.66,7123.66,677.99,214
+China,40-5-12 Laogianggen,Beijing,Seagate ST2000DX002,"Series:FireCuda,Type:Hybrid,Capacity:2TB,Cache:64MB",7123.66,7123.66,2042.69,214
+China,40-5-12 Laogianggen,Beijing,Western Digital WD5000AACS,"Series:Caviar Green,Type:5400RPM,Capacity:500GB,Cache:16MB",7123.66,7123.66,608.95,214
+China,40-5-12 Laogianggen,Beijing,SanDisk SDSSDHII-240G-G25,"Series:Ultra II,Type:SSD,Capacity:240GB,Cache:N/A",7123.66,7123.66,109.99,209
+India,1298 Vileparle (E),Bombay,PNY SSD7CS1311-120-RB,"Series:CS1311,Type:SSD,Capacity:120GB,Cache:N/A",7123.66,7123.66,1010.46,225
+India,1298 Vileparle (E),Bombay,PNY SSD9SC240GMDA-RB,"Series:XLR8,Type:SSD,Capacity:240GB,Cache:N/A",7123.66,7123.66,4139,225
+India,1298 Vileparle (E),Bombay,Crucial CT1050MX300SSD1,"Series:MX300,Type:SSD,Capacity:1.1TB,Cache:N/A",7123.66,7123.66,1756,225
+India,1298 Vileparle (E),Bombay,Asus ROG STRIX X99 GAMING,"CPU:LGA2011-3,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",255.86,319.99,388.99,226
+India,1298 Vileparle (E),Bombay,Asus SABERTOOTH X99,"CPU:LGA2011-3,Form Factor:ATX,RAM Slots:8,Max RAM:64GB",252.57,312.67,719.99,226
+India,1298 Vileparle (E),Bombay,Asus PRIME X299-A,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",274.56,309.85,722.99,226
+India,1298 Vileparle (E),Bombay,Gigabyte GA-X99-UD5 WIFI,"CPU:LGA2011-3,Form Factor:EATX,RAM Slots:8,Max RAM:64GB",217.83,305,3177.44,226
+India,1298 Vileparle (E),Bombay,ASRock EP2C602-4L/D16,"CPU:LGA2011 x 2,Form Factor:SSI EEB,RAM Slots:16,Max RAM:512GB",225.47,301.99,1199.99,226
+India,1298 Vileparle (E),Bombay,MSI Z170A KRAIT GAMING 3X,"CPU:LGA1151,Form Factor:ATX,RAM Slots:4,Max RAM:64GB",245.4,299.89,549.59,227
+India,1298 Vileparle (E),Bombay,MSI Z170 Krait Gaming,"CPU:LGA1151,Form Factor:ATX,RAM Slots:4,Max RAM:64GB",231.58,299.89,699.89,227
+India,1298 Vileparle (E),Bombay,MSI Z170A KRAIT GAMING,"CPU:LGA1151,Form Factor:ATX,RAM Slots:4,Max RAM:64GB",262.4,299.89,645.2,227
+India,1298 Vileparle (E),Bombay,Asus MAXIMUS IX CODE,"CPU:LGA1151,Form Factor:ATX,RAM Slots:4,Max RAM:64GB",266.15,298.98,799,227
+India,1298 Vileparle (E),Bombay,Asus Sabertooth 990FX,"CPU:AM3+,Form Factor:ATX,RAM Slots:4,Max RAM:32GB",252.31,295.72,644,210
+India,1298 Vileparle (E),Bombay,MSI X99A WORKSTATION,"CPU:LGA2011-3,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",239.95,289.97,469.99,210
+India,1298 Vileparle (E),Bombay,Intel DG43RK,"CPU:LGA775,Form Factor:Micro ATX,RAM Slots:4,Max RAM:8GB",219.69,289.79,443.72,215
+India,1298 Vileparle (E),Bombay,Asus VANGUARD B85,"CPU:LGA1150,Form Factor:Micro ATX,RAM Slots:4,Max RAM:32GB",258.1,287,287,216
+India,1298 Vileparle (E),Bombay,EVGA Z270 Classified K,"CPU:LGA1151,Form Factor:EATX,RAM Slots:4,Max RAM:64GB",234.26,283.98,949.89,264
+India,1298 Vileparle (E),Bombay,EVGA Classified,"CPU:LGA2011-3,Form Factor:EATX,RAM Slots:8,Max RAM:128GB",240.62,283.98,419.99,232
+India,1298 Vileparle (E),Bombay,MSI Z270 XPOWER GAMING TITANIUM,"CPU:LGA1151,Form Factor:ATX,RAM Slots:4,Max RAM:64GB",212.69,282.98,1010.46,219
+India,1298 Vileparle (E),Bombay,ASRock X299 Taichi,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",214.36,282.98,579.99,219
+India,1298 Vileparle (E),Bombay,MSI X299 TOMAHAWK ARCTIC,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",223.92,281.98,809.99,220
+India,1298 Vileparle (E),Bombay,Supermicro X10SAT-O,"CPU:LGA1150,Form Factor:ATX,RAM Slots:4,Max RAM:32GB",207.08,281.97,699.01,244
+India,1298 Vileparle (E),Bombay,ASRock EP2C602-4L/D16,"CPU:LGA2066,Form Factor:ATX,RAM Slots:8,Max RAM:128GB",227.48,280.98,2290.79,244
+India,1298 Vileparle (E),Bombay,EVGA 12G-P4-3992-KR,Chipset:GeForce GTX Titan Z,2313.07,2799.99,1318.99,239
+India,1298 Vileparle (E),Bombay,AMD 100-505989,Chipset:FirePro W9100,2128.67,2699.99,588.95,226
+India,1298 Vileparle (E),Bombay,PNY VCQK6000-PB,Chipset:Quadro K6000,1740.31,2290.79,1638.89,353
+India,1298 Vileparle (E),Bombay,PNY VCQP5000-PB,Chipset:Quadro P5000,1602.21,2015.11,298.98,267
+India,1298 Vileparle (E),Bombay,HP C2J95AT,Chipset:Quadro K5000,1715.91,1999.89,309.85,267
+India,1298 Vileparle (E),Bombay,EVGA 12G-P4-1999-KR,Chipset:GeForce GTX Titan X,1328.03,1799.99,279.99,100
+India,1298 Vileparle (E),Bombay,PNY VCQM5000-PB,Chipset:Quadro M5000,1268.42,1759.99,1499.99,88
+India,1298 Vileparle (E),Bombay,ATI FirePro S9050,Chipset:FirePro S9050,1237.04,1699,1199.99,88
+India,1298 Vileparle (E),Bombay,AMD 100-5056062,Chipset:Vega Frontier Edition Liquid,1343.84,1499.99,57.98,89
+India,1298 Vileparle (E),Bombay,PNY VCQK5200-PB,Chipset:Quadro K5200,1129.39,1449.98,104.88,89
+India,1298 Vileparle (E),Bombay,AMD FirePro S7000,Chipset:FirePro S7000,936.42,1218.5,811.99,90
+India,1298 Vileparle (E),Bombay,AMD 100-506061,Chipset:Vega Frontier Edition Liquid,706.99,999.99,549.59,90
+India,1298 Vileparle (E),Bombay,ATI FirePro R5000,Chipset:FirePro R5000,760.59,999.99,588.95,112
+India,1298 Vileparle (E),Bombay,PNY VCQK4200-PB,Chipset:Quadro K4200,799.05,949.89,282.98,66
+India,1298 Vileparle (E),Bombay,Asus GTX780TI-3GD5,Chipset:GeForce GTX 780 Ti,781.91,899.99,280.98,101
+India,1298 Vileparle (E),Bombay,MSI GTX 1080 TI LIGHTNING Z,Chipset:GeForce GTX 1080 Ti,688.35,873.98,725.99,107
+India,1298 Vileparle (E),Bombay,Asus ROG-POSEIDON-GTX1080TI-P11G-GAMING,Chipset:GeForce GTX 1080 Ti,696.14,864.98,798.26,118
+India,1298 Vileparle (E),Bombay,MSI GTX 1080 TI LIGHTNING X,Chipset:GeForce GTX 1080 Ti,742.94,863.98,849.99,118
+India,1298 Vileparle (E),Bombay,Zotac ZT-P10810A-10P,Chipset:GeForce GTX 1080 Ti,702.35,849.99,821.99,95
+India,1298 Vileparle (E),Bombay,MSI GAMING,Chipset:GeForce GTX 780 Ti,753.18,849.99,579.59,92
