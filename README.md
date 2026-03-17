@@ -50,6 +50,8 @@ For HTTP-based testing:
 uv run inventory-api
 ```
 
+Open the browser chatbot at [http://127.0.0.1:8080/chatbot](http://127.0.0.1:8080/chatbot) to test the staged conversation flow and preview email content.
+
 Then call step 1:
 
 ```bash

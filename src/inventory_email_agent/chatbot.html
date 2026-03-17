@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory Agent Chatbot</title>
+    <style>
+      :root {
+        --bg: #f3efe6;
+        --panel: rgba(255, 252, 245, 0.88);
+        --panel-strong: #fffdf8;
+        --text: #1f1d18;
+        --muted: #6c6255;
+        --line: rgba(63, 52, 35, 0.14);
+        --accent: #c26d1f;
+        --accent-deep: #7a4110;
+        --user: #1d5f5a;
+        --assistant: #fff8ef;
+        --shadow: 0 22px 56px rgba(58, 40, 18, 0.12);
+        --radius: 20px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(194, 109, 31, 0.16), transparent 32%),
+          radial-gradient(circle at bottom right, rgba(29, 95, 90, 0.16), transparent 28%),
+          linear-gradient(180deg, #faf6ee 0%, #f0eadf 100%);
+      }
+
+      .shell {
+        width: min(1240px, calc(100vw - 32px));
+        margin: 24px auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+        gap: 20px;
+      }
+
+      .panel {
+        background: var(--panel);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      .chat-panel {
+        display: grid;
+        grid-template-rows: auto auto 1fr auto;
+        min-height: calc(100vh - 48px);
+      }
+
+      .header {
+        padding: 24px 24px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 0.78rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent-deep);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.8rem, 3vw, 2.6rem);
+        line-height: 1.05;
+      }
+
+      .subtext {
+        margin: 10px 0 0;
+        color: var(--muted);
+        max-width: 62ch;
+        font-size: 0.98rem;
+        line-height: 1.55;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .pill {
+        border-radius: 999px;
+        padding: 8px 12px;
+        background: var(--panel-strong);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .messages {
+        padding: 20px 24px;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .message {
+        max-width: 86%;
+        border-radius: 18px;
+        padding: 16px 18px;
+        line-height: 1.55;
+        position: relative;
+        border: 1px solid transparent;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .message.user {
+        align-self: flex-end;
+        background: rgba(29, 95, 90, 0.9);
+        color: #f7fbfb;
+        border-color: rgba(12, 64, 61, 0.3);
+      }
+
+      .message.assistant {
+        align-self: flex-start;
+        background: var(--assistant);
+        border-color: rgba(194, 109, 31, 0.16);
+      }
+
+      .message.system {
+        align-self: center;
+        background: rgba(122, 65, 16, 0.08);
+        border-color: rgba(122, 65, 16, 0.14);
+        color: var(--accent-deep);
+        font-size: 0.92rem;
+      }
+
+      .label {
+        margin-bottom: 8px;
+        font-family: "SFMono-Regular", "Menlo", "Consolas", monospace;
+        font-size: 0.74rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.72;
+      }
+
+      .composer {
+        padding: 18px 24px 24px;
+        border-top: 1px solid var(--line);
+        display: grid;
+        gap: 12px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 110px;
+        resize: vertical;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        padding: 16px 18px;
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--text);
+        font: inherit;
+        line-height: 1.5;
+      }
+
+      textarea:focus {
+        outline: 2px solid rgba(194, 109, 31, 0.18);
+        border-color: rgba(194, 109, 31, 0.36);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 11px 16px;
+        font: inherit;
+        cursor: pointer;
+        transition: transform 120ms ease, opacity 120ms ease, background 120ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      button.primary {
+        background: linear-gradient(135deg, var(--accent), #d98b2e);
+        color: white;
+      }
+
+      button.secondary {
+        background: rgba(255, 255, 255, 0.78);
+        border: 1px solid var(--line);
+        color: var(--text);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: progress;
+        transform: none;
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .side-panel {
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        min-height: calc(100vh - 48px);
+      }
+
+      .block {
+        padding: 20px 22px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .block:last-child {
+        border-bottom: 0;
+      }
+
+      .block h2 {
+        margin: 0 0 10px;
+        font-size: 1.02rem;
+      }
+
+      .status-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 8px 12px;
+        background: rgba(194, 109, 31, 0.12);
+        color: var(--accent-deep);
+        font-size: 0.84rem;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: currentColor;
+      }
+
+      .detail-grid {
+        display: grid;
+        gap: 8px;
+      }
+
+      .edit-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      .edit-grid input,
+      .edit-grid textarea {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.78);
+        color: var(--text);
+        font: inherit;
+      }
+
+      .edit-grid textarea {
+        min-height: 180px;
+      }
+
+      .detail {
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.68);
+        border: 1px solid var(--line);
+      }
+
+      .detail .k {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-family: "SFMono-Regular", "Menlo", "Consolas", monospace;
+      }
+
+      pre {
+        margin: 0;
+        padding: 14px;
+        background: #1f1f1f;
+        color: #f6f0e8;
+        border-radius: 14px;
+        overflow: auto;
+        font-size: 0.82rem;
+        line-height: 1.5;
+      }
+
+      iframe {
+        width: 100%;
+        min-height: 320px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: white;
+      }
+
+      .empty {
+        color: var(--muted);
+        font-style: italic;
+      }
+
+      @media (max-width: 980px) {
+        .shell {
+          grid-template-columns: 1fr;
+        }
+
+        .chat-panel,
+        .side-panel {
+          min-height: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel chat-panel">
+        <div class="header">
+          <p class="eyebrow">Inventory Agent Test Console</p>
+          <h1>Chat Through The Approval Flow</h1>
+          <p class="subtext">
+            Use this UI to test the staged endpoint flow in the browser. It keeps the current
+            <code>thread_id</code>, shows each assistant response, and lets you inspect draft or
+            HTML email output before the send step.
+          </p>
+        </div>
+
+        <div class="meta">
+          <span class="pill">Endpoint: <code>/agent/run</code></span>
+          <span class="pill">UI: <code>/chatbot</code></span>
+          <span class="pill" id="thread-pill">Thread: new</span>
+          <span class="pill" id="backend-pill">Backend: checking</span>
+        </div>
+
+        <div class="messages" id="messages">
+          <div class="message system">
+            <div class="label">Guide</div>
+            Start with a product summary question. Then approve drafting with an email address.
+            Finally approve the send action.
+          </div>
+        </div>
+
+        <form class="composer" id="composer">
+          <textarea
+            id="query"
+            placeholder='Example: what is the summary of the product "Asus RAMPAGE V EXTREME"?'
+          ></textarea>
+          <div class="actions">
+            <button class="primary" id="send-btn" type="submit">Send Message</button>
+            <button class="secondary" id="reset-btn" type="button">Start New Chat</button>
+            <span class="hint" id="hint">Responses will appear here and in the preview panel.</span>
+          </div>
+        </form>
+      </section>
+
+      <aside class="panel side-panel">
+        <div class="block">
+          <h2>Conversation State</h2>
+          <div class="detail-grid">
+            <div class="detail">
+              <span class="k">Status</span>
+              <span class="status-chip"><span class="status-dot"></span><span id="status">idle</span></span>
+            </div>
+            <div class="detail">
+              <span class="k">Thread Id</span>
+              <div id="thread-id" class="empty">No active conversation yet.</div>
+            </div>
+            <div class="detail">
+              <span class="k">Next Action</span>
+              <div id="next-action" class="empty">Ask the first product summary question.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h2>Email Preview</h2>
+          <div class="detail-grid">
+            <div class="detail">
+              <span class="k">Preview Mode</span>
+              <div id="preview-mode" class="empty">No email draft yet.</div>
+            </div>
+            <iframe id="email-preview" sandbox=""></iframe>
+          </div>
+        </div>
+
+        <div class="block">
+          <h2>Edit Draft</h2>
+          <div class="edit-grid">
+            <input id="edit-recipient" type="email" placeholder="Recipient email" />
+            <input id="edit-subject" type="text" placeholder="Email subject" />
+            <textarea id="edit-body" placeholder="Edited email body"></textarea>
+            <div class="actions">
+              <button class="secondary" id="save-draft-btn" type="button">Save Edited Draft</button>
+            </div>
+            <div class="hint">
+              This uses the LangChain-style `edited_action` payload shape before the send step.
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h2>Latest Payload</h2>
+          <pre id="payload-view">{}</pre>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      const composer = document.getElementById("composer");
+      const queryInput = document.getElementById("query");
+      const messages = document.getElementById("messages");
+      const sendButton = document.getElementById("send-btn");
+      const resetButton = document.getElementById("reset-btn");
+      const statusNode = document.getElementById("status");
+      const threadNode = document.getElementById("thread-id");
+      const threadPill = document.getElementById("thread-pill");
+      const nextActionNode = document.getElementById("next-action");
+      const payloadView = document.getElementById("payload-view");
+      const previewMode = document.getElementById("preview-mode");
+      const emailPreview = document.getElementById("email-preview");
+      const hint = document.getElementById("hint");
+      const backendPill = document.getElementById("backend-pill");
+      const editRecipient = document.getElementById("edit-recipient");
+      const editSubject = document.getElementById("edit-subject");
+      const editBody = document.getElementById("edit-body");
+      const saveDraftButton = document.getElementById("save-draft-btn");
+
+      let threadId = null;
+      let latestDraft = null;
+      const apiBase =
+        window.location.protocol.startsWith("http") && window.location.origin
+          ? window.location.origin
+          : "http://127.0.0.1:8080";
+
+      const escapeHtml = (value) =>
+        value
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+
+      function addMessage(role, text) {
+        const wrapper = document.createElement("div");
+        wrapper.className = `message ${role}`;
+        const label = document.createElement("div");
+        label.className = "label";
+        label.textContent = role === "user" ? "You" : role === "assistant" ? "Agent" : "System";
+        const body = document.createElement("div");
+        body.textContent = text;
+        wrapper.append(label, body);
+        messages.appendChild(wrapper);
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      function renderEmailPreview(payload) {
+        const email = payload.draft_email || payload.send_result || null;
+        latestDraft = payload.draft_email || latestDraft;
+        if (!email || !email.body) {
+          previewMode.textContent = "No email draft yet.";
+          emailPreview.srcdoc =
+            "<body style='font-family:Georgia,serif;padding:24px;color:#6c6255'>No draft available.</body>";
+          return;
+        }
+
+        const hasHtml = /<[^>]+>/.test(email.body);
+        if (hasHtml) {
+          previewMode.textContent = "Rendered HTML";
+          emailPreview.srcdoc = email.body;
+          return;
+        }
+
+        previewMode.textContent = "Plain text preview";
+        emailPreview.srcdoc =
+          "<body style='font-family:Georgia,serif;padding:24px;white-space:pre-wrap;color:#1f1d18'>" +
+          escapeHtml(email.body) +
+          "</body>";
+      }
+
+      function updateMeta(payload) {
+        statusNode.textContent = payload.status || "idle";
+        threadNode.textContent = payload.thread_id || "No active conversation yet.";
+        threadPill.textContent = `Thread: ${payload.thread_id || "new"}`;
+        nextActionNode.textContent = payload.next_action || "No next step provided.";
+        payloadView.textContent = JSON.stringify(payload, null, 2);
+        const draft = payload.draft_email || payload.send_result || latestDraft;
+        if (draft) {
+          editRecipient.value = draft.recipient_email || "";
+          editSubject.value = draft.subject || "";
+          editBody.value = draft.body || "";
+        } else {
+          editRecipient.value = "";
+          editSubject.value = "";
+          editBody.value = "";
+        }
+        renderEmailPreview(payload);
+      }
+
+      async function submitQuery(text) {
+        const payload = { query: text };
+        if (threadId) {
+          payload.thread_id = threadId;
+        }
+
+        sendButton.disabled = true;
+        hint.textContent = "Waiting for the API response...";
+
+        addMessage("user", text);
+
+        try {
+          const response = await fetch(`${apiBase}/agent/run`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const rawText = await response.text();
+          let data;
+          try {
+            data = JSON.parse(rawText);
+          } catch {
+            throw new Error(`Backend returned a non-JSON response: ${rawText.slice(0, 200)}`);
+          }
+
+          if (!response.ok) {
+            throw new Error(data.error || `HTTP ${response.status}`);
+          }
+
+          threadId = data.thread_id || threadId;
+          updateMeta(data);
+          addMessage("assistant", data.response || "No response message returned.");
+          hint.textContent = "Response received.";
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          addMessage("system", `Request failed: ${message}`);
+          hint.textContent = "Request failed.";
+        } finally {
+          sendButton.disabled = false;
+        }
+      }
+
+      async function checkBackend() {
+        try {
+          const response = await fetch(`${apiBase}/health`);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          backendPill.textContent = `Backend: ${apiBase}`;
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          backendPill.textContent = `Backend error`;
+          hint.textContent = `Cannot reach ${apiBase}: ${message}`;
+          addMessage(
+            "system",
+            `Backend is unreachable at ${apiBase}. Start the API with: uv run inventory-api`
+          );
+        }
+      }
+
+      async function saveEditedDraft() {
+        if (!threadId || !latestDraft) {
+          addMessage("system", "There is no active draft to edit yet.");
+          return;
+        }
+
+        const payload = {
+          thread_id: threadId,
+          decision_type: "edit",
+          edited_action: {
+            name: "dummy_send_email",
+            args: {
+              recipient_email: editRecipient.value.trim(),
+              recipient_name: latestDraft.recipient_name || "Operations Team",
+              subject: editSubject.value,
+              body: editBody.value,
+            },
+          },
+        };
+
+        saveDraftButton.disabled = true;
+        hint.textContent = "Saving edited draft...";
+
+        try {
+          const response = await fetch(`${apiBase}/agent/run`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || `HTTP ${response.status}`);
+          }
+          updateMeta(data);
+          latestDraft = data.draft_email || latestDraft;
+          addMessage("assistant", "Draft updated. Review the refreshed preview, then approve to send.");
+          hint.textContent = "Edited draft saved.";
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          addMessage("system", `Draft update failed: ${message}`);
+          hint.textContent = "Draft update failed.";
+        } finally {
+          saveDraftButton.disabled = false;
+        }
+      }
+
+      composer.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const text = queryInput.value.trim();
+        if (!text) return;
+        queryInput.value = "";
+        await submitQuery(text);
+      });
+
+      resetButton.addEventListener("click", () => {
+        threadId = null;
+        latestDraft = null;
+        messages.innerHTML =
+          '<div class="message system"><div class="label">Guide</div>Start with a product summary question. Then approve drafting with an email address. Finally approve the send action.</div>';
+        updateMeta({
+          status: "idle",
+          thread_id: null,
+          next_action: "Ask the first product summary question.",
+        });
+        hint.textContent = "Started a new chat.";
+        queryInput.focus();
+      });
+
+      saveDraftButton.addEventListener("click", async () => {
+        await saveEditedDraft();
+      });
+
+      updateMeta({
+        status: "idle",
+        thread_id: null,
+        next_action: "Ask the first product summary question.",
+      });
+      checkBackend();
+    </script>
+  </body>
+</html>
