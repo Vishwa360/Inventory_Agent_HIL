@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import uuid
 from contextlib import asynccontextmanager
@@ -9,17 +10,14 @@ from typing import Any
 import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from langgraph.types import Command
 from pydantic import BaseModel, Field
 
+from inventory_email_agent.agent import build_agent
 from inventory_email_agent.models import EmailDraft, build_llm
-from inventory_email_agent.mcp_server import (
-    data_to_natural_language_response,
-    dummy_send_email,
-    natural_language_response_to_draft_email,
-    natural_query_to_sql_fetcher,
-)
 
 
+agent_graph = None
 conversation_store: dict[str, dict[str, Any]] = {}
 CHATBOT_HTML = (Path(__file__).resolve().parent / "chatbot.html").read_text(encoding="utf-8")
 
@@ -46,7 +44,18 @@ class AgentRunRequest(BaseModel):
 
 def _is_approved(text: str) -> bool:
     normalized = text.lower()
-    return any(token in normalized for token in ["yes", "approve", "approved", "send it", "go ahead"])
+    return any(
+        token in normalized
+        for token in ["yes", "approve", "approved", "send it", "go ahead"]
+    )
+
+
+def _is_rejected(text: str) -> bool:
+    normalized = text.lower().strip()
+    return any(
+        token in normalized
+        for token in ["no", "reject", "rejected", "do not send", "don't send", "dont send"]
+    )
 
 
 def _is_edit_instruction(text: str) -> bool:
@@ -76,11 +85,43 @@ def _extract_email(text: str) -> str | None:
     return match.group(1) if match else None
 
 
-def _build_summary_response(summary_result: dict[str, Any]) -> str:
-    return (
-        f"{summary_result['answer']}\n\n"
-        "Do you want to draft an email with this summary?"
-    )
+def _extract_interrupt_requests(result: dict[str, Any]) -> list[dict[str, Any]]:
+    interrupts = result.get("__interrupt__", [])
+    requests: list[dict[str, Any]] = []
+
+    for interrupt in interrupts:
+        value = getattr(interrupt, "value", interrupt)
+        action_requests = value.get("action_requests", [])
+        review_configs = value.get("review_configs", [])
+
+        for index, action in enumerate(action_requests):
+            review_config = review_configs[index] if index < len(review_configs) else {}
+            requests.append(
+                {
+                    "name": action.get("name"),
+                    "args": action.get("args", {}),
+                    "description": action.get("description", ""),
+                    "allowed_decisions": review_config.get(
+                        "allowed_decisions",
+                        ["approve", "edit", "reject"],
+                    ),
+                }
+            )
+
+    return requests
+
+
+def _get_final_text(result: dict[str, Any]) -> str:
+    messages = result.get("messages", [])
+    for message in reversed(messages):
+        content = getattr(message, "content", "")
+        if isinstance(content, str) and content:
+            return content
+    return ""
+
+
+def _build_summary_response(summary_text: str) -> str:
+    return f"{summary_text}\n\nDo you want to draft an email with this summary?"
 
 
 def _build_draft_response(draft_result: dict[str, Any]) -> str:
@@ -92,10 +133,20 @@ def _build_draft_response(draft_result: dict[str, Any]) -> str:
     )
 
 
-def _apply_edited_draft(
-    draft_result: dict[str, Any],
-    edited_action: dict[str, Any],
-) -> dict[str, Any]:
+def _draft_from_send_interrupt(request: dict[str, Any]) -> dict[str, Any]:
+    args = request["args"]
+    nested_draft = args.get("email_draft") or {}
+    return {
+        "recipient_email": args.get("recipient_email", nested_draft.get("recipient_email", "")),
+        "recipient_name": args.get("recipient_name", nested_draft.get("recipient_name", "")),
+        "sender_name": nested_draft.get("sender_name", "Inventory Assistant"),
+        "natural_language_response": nested_draft.get("natural_language_response", ""),
+        "subject": args.get("subject", nested_draft.get("subject", "")),
+        "body": args.get("body", nested_draft.get("body", "")),
+    }
+
+
+def _apply_edited_draft(draft_result: dict[str, Any], edited_action: dict[str, Any]) -> dict[str, Any]:
     args = edited_action.get("args", {})
     return {
         **draft_result,
@@ -106,10 +157,7 @@ def _apply_edited_draft(
     }
 
 
-def _revise_draft_from_instruction(
-    draft_result: dict[str, Any],
-    instruction: str,
-) -> dict[str, Any]:
+def _revise_draft_from_instruction(draft_result: dict[str, Any], instruction: str) -> dict[str, Any]:
     llm = build_llm(temperature=0.1).with_structured_output(EmailDraft)
     updated_recipient_email = _extract_email(instruction) or draft_result["recipient_email"]
     prompt = (
@@ -131,8 +179,75 @@ def _revise_draft_from_instruction(
     }
 
 
+def _build_interrupt_response(thread_id: str, request: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
+    if request["name"] == "natural_language_response_to_draft_email":
+        summary_text = request["args"].get("natural_language_response", "")
+        return {
+            "thread_id": thread_id,
+            "status": "awaiting_draft_approval",
+            "response": _build_summary_response(summary_text),
+            "summary": summary_text,
+            "next_action": "Reply with approval and the recipient email address to draft the email.",
+        }
+
+    if request["name"] == "dummy_send_email":
+        draft_email = state.get("draft_email") or _draft_from_send_interrupt(request)
+        return {
+            "thread_id": thread_id,
+            "status": "awaiting_send_approval",
+            "response": _build_draft_response(draft_email),
+            "draft_email": draft_email,
+            "next_action": "Reply with approval to send, or provide an edit instruction to revise the draft.",
+        }
+
+    return {
+        "thread_id": thread_id,
+        "status": "interrupted",
+        "response": request.get("description", "Tool execution requires review."),
+        "interrupts": [request],
+    }
+
+
+async def _resume_agent(thread_id: str, decisions: list[dict[str, Any]]) -> dict[str, Any]:
+    config = {"configurable": {"thread_id": thread_id}}
+    return await agent_graph.ainvoke(Command(resume={"decisions": decisions}), config=config)
+
+
+async def _invoke_agent(thread_id: str, user_text: str) -> dict[str, Any]:
+    config = {"configurable": {"thread_id": thread_id}}
+    return await agent_graph.ainvoke(
+        {"messages": [{"role": "user", "content": user_text}]},
+        config=config,
+    )
+
+
+def _save_pending_interrupt_state(thread_id: str, request: dict[str, Any]) -> dict[str, Any]:
+    state = conversation_store.setdefault(thread_id, {})
+    state["pending_request"] = request
+    state.pop("pending_edited_action", None)
+    if request["name"] == "dummy_send_email":
+        state["draft_email"] = _draft_from_send_interrupt(request)
+    return state
+
+
+async def _maybe_auto_resume_draft_interrupt(
+    thread_id: str,
+    request: dict[str, Any],
+    user_text: str,
+) -> dict[str, Any] | None:
+    if request["name"] != "natural_language_response_to_draft_email":
+        return None
+    if not _is_approved(user_text):
+        return None
+    if not _extract_email(user_text):
+        return None
+    return await _resume_agent(thread_id, [{"type": "approve"}])
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    global agent_graph
+    agent_graph = await build_agent()
     yield
 
 
@@ -153,145 +268,102 @@ async def chatbot() -> str:
 @app.post("/agent/run")
 async def run_agent(request: AgentRunRequest) -> dict[str, Any]:
     if request.query is None and request.decision_type is None:
-        return {
-            "status": "error",
-            "response": "Provide either query text or an explicit decision payload.",
-        }
+        return {"status": "error", "response": "Provide either query text or an explicit decision payload."}
 
     thread_id = request.thread_id or str(uuid.uuid4())
-    state = conversation_store.get(thread_id)
     user_text = (request.query or "").strip()
+    state = conversation_store.setdefault(thread_id, {})
+    pending_request = state.get("pending_request")
 
-    if state is None:
-        sql_result = natural_query_to_sql_fetcher(user_text)
-        summary_result = data_to_natural_language_response(
-            question=sql_result["question"],
-            sql=sql_result["sql"],
-            rows=sql_result["rows"],
-        )
-        conversation_store[thread_id] = {
-            "stage": "awaiting_draft_approval",
-            "question": user_text,
-            "sql_result": sql_result,
-            "summary_result": summary_result,
-        }
-        return {
-            "thread_id": thread_id,
-            "status": "awaiting_draft_approval",
-            "response": _build_summary_response(summary_result),
-            "summary": summary_result["answer"],
-            "next_action": "Reply with approval and the recipient email address to draft the email.",
-        }
+    if pending_request:
+        if pending_request["name"] == "dummy_send_email":
+            current_draft = state.get("draft_email") or _draft_from_send_interrupt(pending_request)
 
-    if state["stage"] == "awaiting_draft_approval":
-        if not _is_approved(user_text):
-            return {
-                "thread_id": thread_id,
-                "status": "awaiting_draft_approval",
-                "response": "Draft creation not approved. Do you want to draft an email with the summary?",
-            }
-
-        recipient_email = _extract_email(user_text)
-        if not recipient_email:
-            return {
-                "thread_id": thread_id,
-                "status": "awaiting_draft_approval",
-                "response": "Approval received. Please provide the recipient email address to create the draft.",
-            }
-
-        draft_result = natural_language_response_to_draft_email(
-            recipient_email=recipient_email,
-            natural_language_response=state["summary_result"]["answer"],
-            recipient_name="Operations Team",
-            subject_hint=f"Inventory Summary for {state['sql_result']['rows'][0]['product_name']}"
-            if state["sql_result"]["rows"] and "product_name" in state["sql_result"]["rows"][0]
-            else "Inventory Summary",
-        )
-        state["stage"] = "awaiting_send_approval"
-        state["recipient_email"] = recipient_email
-        state["draft_result"] = draft_result
-        return {
-            "thread_id": thread_id,
-            "status": "awaiting_send_approval",
-            "response": _build_draft_response(draft_result),
-            "draft_email": draft_result,
-            "next_action": "Reply with approval to send the email.",
-        }
-
-    if state["stage"] == "awaiting_send_approval":
-        if _is_edit_instruction(user_text):
-            state["draft_result"] = _revise_draft_from_instruction(state["draft_result"], user_text)
-            return {
-                "thread_id": thread_id,
-                "status": "awaiting_send_approval",
-                "response": _build_draft_response(state["draft_result"]),
-                "draft_email": state["draft_result"],
-                "next_action": "Review the updated draft, then approve to send or edit again.",
-            }
-
-        if request.decision_type == "edit":
-            if not request.edited_action:
+            if _is_edit_instruction(user_text):
+                updated_draft = _revise_draft_from_instruction(current_draft, user_text)
+                edited_action = {
+                    "name": "dummy_send_email",
+                    "args": {
+                        "recipient_email": updated_draft["recipient_email"],
+                        "recipient_name": updated_draft["recipient_name"],
+                        "subject": updated_draft["subject"],
+                        "body": updated_draft["body"],
+                    },
+                }
+                state["draft_email"] = updated_draft
+                state["pending_edited_action"] = edited_action
                 return {
                     "thread_id": thread_id,
                     "status": "awaiting_send_approval",
-                    "response": "Edit requested, but no edited_action payload was provided.",
-                    "draft_email": state["draft_result"],
+                    "response": _build_draft_response(updated_draft),
+                    "draft_email": updated_draft,
+                    "next_action": "Review the updated draft, then approve to send or edit again.",
                 }
 
-            state["draft_result"] = _apply_edited_draft(state["draft_result"], request.edited_action)
-            return {
-                "thread_id": thread_id,
-                "status": "awaiting_send_approval",
-                "response": _build_draft_response(state["draft_result"]),
-                "draft_email": state["draft_result"],
-                "next_action": "Review the updated draft, then approve to send or edit again.",
-            }
+            if request.decision_type == "edit":
+                if not request.edited_action:
+                    return {
+                        "thread_id": thread_id,
+                        "status": "awaiting_send_approval",
+                        "response": "Edit requested, but no edited_action payload was provided.",
+                        "draft_email": current_draft,
+                    }
+                updated_draft = _apply_edited_draft(current_draft, request.edited_action)
+                state["draft_email"] = updated_draft
+                state["pending_edited_action"] = request.edited_action
+                return {
+                    "thread_id": thread_id,
+                    "status": "awaiting_send_approval",
+                    "response": _build_draft_response(updated_draft),
+                    "draft_email": updated_draft,
+                    "next_action": "Review the updated draft, then approve to send or edit again.",
+                }
 
-        if request.decision_type == "reject":
-            return {
-                "thread_id": thread_id,
-                "status": "awaiting_send_approval",
-                "response": request.message
-                or "Email send rejected. Edit the draft or approve it when ready.",
-                "draft_email": state["draft_result"],
-                "next_action": "Edit the draft or approve it to send.",
-            }
-
-        explicit_approve = request.decision_type == "approve"
-        if not _is_approved(user_text):
-            if explicit_approve:
-                user_text = "approve"
+        decisions: list[dict[str, Any]]
+        if request.decision_type == "reject" or _is_rejected(user_text):
+            decisions = [{"type": "reject", "message": request.message or "Rejected by reviewer."}]
+        elif request.decision_type == "approve" or _is_approved(user_text):
+            if state.get("pending_edited_action"):
+                decisions = [{"type": "edit", "edited_action": state["pending_edited_action"]}]
             else:
-                return {
-                    "thread_id": thread_id,
-                    "status": "awaiting_send_approval",
-                    "response": "Email send not approved. Do you want me to send the drafted email?",
-                    "draft_email": state["draft_result"],
-                    "next_action": "Approve to send, edit the draft, or reject sending.",
-                }
+                decisions = [{"type": "approve"}]
+        else:
+            return _build_interrupt_response(thread_id, pending_request, state)
 
-        send_result = dummy_send_email(
-            recipient_email=state["draft_result"]["recipient_email"],
-            subject=state["draft_result"]["subject"],
-            body=state["draft_result"]["body"],
-            recipient_name=state["draft_result"]["recipient_name"],
-        )
-        conversation_store[thread_id] = {
-            **state,
-            "stage": "completed",
-            "send_result": send_result,
-        }
-        return {
-            "thread_id": thread_id,
-            "status": "completed",
-            "response": f"Email sent to {send_result['recipient_email']}.",
-            "send_result": send_result,
-        }
+        result = await _resume_agent(thread_id, decisions)
+        state.pop("pending_request", None)
+        state.pop("pending_edited_action", None)
+    else:
+        result = await _invoke_agent(thread_id, user_text)
 
+    interrupt_requests = _extract_interrupt_requests(result)
+    if interrupt_requests:
+        active_request = interrupt_requests[0]
+        state = _save_pending_interrupt_state(thread_id, active_request)
+
+        auto_resumed = await _maybe_auto_resume_draft_interrupt(thread_id, active_request, user_text)
+        if auto_resumed is not None:
+            state.pop("pending_request", None)
+            interrupt_requests = _extract_interrupt_requests(auto_resumed)
+            if interrupt_requests:
+                active_request = interrupt_requests[0]
+                state = _save_pending_interrupt_state(thread_id, active_request)
+                return _build_interrupt_response(thread_id, active_request, state)
+
+            final_text = _get_final_text(auto_resumed)
+            return {
+                "thread_id": thread_id,
+                "status": "completed",
+                "response": final_text or "Agent completed.",
+            }
+
+        return _build_interrupt_response(thread_id, active_request, state)
+
+    final_text = _get_final_text(result)
     return {
         "thread_id": thread_id,
-        "status": state["stage"],
-        "response": "This conversation is already completed. Start a new request without a thread_id for a new query.",
+        "status": "completed" if "email sent" in final_text.lower() else "responded",
+        "response": final_text or "Agent completed.",
     }
 
 

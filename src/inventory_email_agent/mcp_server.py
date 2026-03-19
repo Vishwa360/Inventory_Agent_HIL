@@ -77,12 +77,19 @@ def data_to_natural_language_response(
     question: str = "",
     sql: str = "",
     rows: list[dict[str, Any]] | None = None,
-    query_result: dict[str, Any] | None = None,
+    query_result: Any = None,
 ) -> dict[str, Any]:
     """Turn SQL result rows into a natural language answer for the user."""
-    resolved_question = question or (query_result or {}).get("question", "")
-    resolved_sql = sql or (query_result or {}).get("sql", "")
-    resolved_rows = rows if rows is not None else (query_result or {}).get("rows", [])
+    query_result_dict = query_result if isinstance(query_result, dict) else {}
+    query_result_rows = query_result if isinstance(query_result, list) else None
+
+    resolved_question = question or query_result_dict.get("question", "")
+    resolved_sql = sql or query_result_dict.get("sql", "")
+    resolved_rows = (
+        rows
+        if rows is not None
+        else query_result_dict.get("rows", query_result_rows or [])
+    )
 
     llm = build_llm(temperature=0.2).with_structured_output(NaturalLanguageSummary)
     prompt = (
@@ -108,10 +115,11 @@ def natural_language_response_to_draft_email(
     recipient_name: str = "",
     sender_name: str = "Inventory Assistant",
     subject_hint: str = "Inventory update",
-    summary_result: dict[str, Any] | None = None,
+    summary_result: Any = None,
 ) -> dict[str, Any]:
     """Convert a natural language inventory answer into a professional draft email."""
-    resolved_response = natural_language_response or (summary_result or {}).get("answer", "")
+    summary_result_dict = summary_result if isinstance(summary_result, dict) else {}
+    resolved_response = natural_language_response or summary_result_dict.get("answer", "")
     llm = build_llm(temperature=0.3).with_structured_output(EmailDraft)
     prompt = (
         "Create a concise plain text business email draft.\n"
