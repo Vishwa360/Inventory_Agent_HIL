@@ -24,6 +24,11 @@ def _ensure_database() -> None:
     initialize_database(db_path=get_database_path())
 
 
+def get_mcp_http_app(path: str = "/mcp"):
+    _ensure_database()
+    return mcp.http_app(path=path, transport="streamable-http")
+
+
 def _run_select_query(sql: str) -> dict[str, Any]:
     normalized = sql.strip().lower()
     if not normalized.startswith("select"):

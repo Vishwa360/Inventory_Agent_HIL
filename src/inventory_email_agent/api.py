@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import uuid
 from contextlib import asynccontextmanager
@@ -15,11 +16,13 @@ from pydantic import BaseModel, Field
 
 from inventory_email_agent.agent import build_agent
 from inventory_email_agent.models import EmailDraft, build_llm
+from inventory_email_agent.mcp_server import get_mcp_http_app
 
 
 agent_graph = None
 conversation_store: dict[str, dict[str, Any]] = {}
 CHATBOT_HTML = (Path(__file__).resolve().parent / "chatbot.html").read_text(encoding="utf-8")
+mcp_app = get_mcp_http_app(path="/")
 
 
 class AgentRunRequest(BaseModel):
@@ -209,11 +212,13 @@ def _build_interrupt_response(thread_id: str, request: dict[str, Any], state: di
 
 
 async def _resume_agent(thread_id: str, decisions: list[dict[str, Any]]) -> dict[str, Any]:
+    await _ensure_agent_graph()
     config = {"configurable": {"thread_id": thread_id}}
     return await agent_graph.ainvoke(Command(resume={"decisions": decisions}), config=config)
 
 
 async def _invoke_agent(thread_id: str, user_text: str) -> dict[str, Any]:
+    await _ensure_agent_graph()
     config = {"configurable": {"thread_id": thread_id}}
     return await agent_graph.ainvoke(
         {"messages": [{"role": "user", "content": user_text}]},
@@ -244,14 +249,24 @@ async def _maybe_auto_resume_draft_interrupt(
     return await _resume_agent(thread_id, [{"type": "approve"}])
 
 
-@asynccontextmanager
-async def lifespan(_: FastAPI):
+async def _ensure_agent_graph() -> None:
     global agent_graph
+    if agent_graph is not None:
+        return
+
+    # In the combined deployment, the MCP server is mounted into this FastAPI app on /mcp.
+    os.environ.setdefault("MCP_URL", "http://127.0.0.1:8080/mcp")
     agent_graph = await build_agent()
-    yield
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with mcp_app.lifespan(app):
+        yield
 
 
 app = FastAPI(title="Inventory Email Agent API", lifespan=lifespan)
+app.mount("/mcp", mcp_app, name="inventory-mcp")
 
 
 @app.get("/health")
